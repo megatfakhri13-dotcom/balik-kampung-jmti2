@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Register — JMTi</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="glass-navbar">
+    <a href="index.html">Home</a>
+    <a href="register.html" class="active">Register</a>
+    <a href="student.html">Student</a>
+    <a href="warden.html">Warden</a>
+  </nav>
+
+  <div class="glass-card">
+    <h2>📝 Student Registration</h2>
+
+    <form id="registerForm">
+      <!-- first row: MyKad + Student ID -->
+      <div class="row">
+        <div class="col">
+          <label>MyKad</label>
+          <input id="r_mykad" placeholder="010203-01-1234" required />
+        </div>
+        <div class="col">
+          <label>Student ID</label>
+          <input id="r_studentId" placeholder="NDP / Student ID" required />
+        </div>
+      </div>
+
+      <!-- name -->
+      <label>Full Name (CAPS)</label>
+      <input id="r_name" style="text-transform:uppercase" placeholder="AHMAD BIN ALI" required />
+
+      <!-- second row: phone + emergency -->
+      <div class="row">
+        <div class="col">
+          <label>Phone Number</label>
+          <input id="r_phone" placeholder="012-3456789" required />
+        </div>
+        <div class="col">
+          <label>Emergency Contact (Name / Phone)</label>
+          <input id="r_emergency" placeholder="Mother - 012-3456789" required />
+        </div>
+      </div>
+
+      <!-- course selection -->
+      <div class="row">
+        <div class="col">
+          <label>Course</label>
+          <select id="r_course" required>
+            <option value="">-- select --</option>
+            <option value="DKM">DKM</option>
+            <option value="SPM">SPM</option>
+          </select>
+        </div>
+
+        <!-- When SPM chosen show class code and batch inline -->
+        <div class="col">
+          <label>Batch (e.g. 2/2024)</label>
+          <input id="r_batch" placeholder="2/2024" required />
+        </div>
+      </div>
+
+      <!-- dynamic area: class codes for SPM appear on left (inline) -->
+      <div id="r_courseArea" style="margin-bottom:12px;"></div>
+
+      <div style="display:flex; gap:12px; justify-content:flex-end;">
+        <button type="submit" class="btn">Register</button>
+        <a href="index.html" class="btn ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // Course code lists
+    const codes = {
+      DKM: ["DEME34 TKM","G01 TKK","L02 TKE","DFPP34 TKP"],
+      SPM: ["VJ12 TKK","VJ13 TKE","DEMJ04 TKM","DFPJ04 TKP"]
+    };
+
+    const courseEl = document.getElementById('r_course');
+    const courseArea = document.getElementById('r_courseArea');
+
+    courseEl.addEventListener('change', () => {
+      const v = courseEl.value;
+      if (!v) { courseArea.innerHTML = ''; return; }
+      // For DKM: just show selection under course area
+      let html = '<label>Class Code</label><select id="r_code" required>';
+      html += '<option value="">-- select class code --</option>';
+      codes[v].forEach(c => html += `<option value="${c}">${c}</option>`);
+      html += '</select>';
+      courseArea.innerHTML = html;
+    });
+
+    // Register form submit
+    document.getElementById('registerForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const student = {
+        mykad: document.getElementById('r_mykad').value.trim(),
+        studentId: document.getElementById('r_studentId').value.trim(),
+        name: document.getElementById('r_name').value.trim().toUpperCase(),
+        phone: document.getElementById('r_phone').value.trim(),
+        emergency: document.getElementById('r_emergency').value.trim(),
+        course: document.getElementById('r_course').value,
+        batch: document.getElementById('r_batch').value.trim(),
+        code: (document.getElementById('r_code') ? document.getElementById('r_code').value : '')
+      };
+      // store in localStorage
+      const students = JSON.parse(localStorage.getItem('students')||'[]');
+      // check duplicates
+      if(students.find(s=>s.studentId===student.studentId || s.mykad===student.mykad)){
+        alert('Student ID or MyKad already registered.');
+        return;
+      }
+      students.push(student);
+      localStorage.setItem('students', JSON.stringify(students));
+      alert('Registered. You can now go to Student > Login (use Student ID or MyKad).');
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

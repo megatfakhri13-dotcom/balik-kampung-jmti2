@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Student Dashboard — JMTi</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navbar menu -->
+  <nav class="glass-navbar">
+    <a href="index.html">Home</a>
+    <a href="register.html">Register</a>
+    <a href="student.html" class="active">Student</a>
+    <a href="warden.html">Warden</a>
+  </nav>
+
+  <div class="glass-card">
+    <div class="space-between" style="align-items:center;">
+      <h2>👨‍🎓 Student Dashboard</h2>
+      <div>
+        <!-- Logout atas navbar -->
+        <button id="logoutBtn" class="btn ghost">Logout</button>
+      </div>
+    </div>
+
+    <!-- Ruang kosong untuk login/dashboard -->
+    <div id="studentArea"></div>
+  </div>
+
+  <script>
+  // ======= FUNGSI PAPAR LOGIN FORM =======
+  function renderLoginForm(){
+    // inject HTML login form ke dalam studentArea
+    document.getElementById('studentArea').innerHTML = `
+      <div style="max-width:600px;margin:14px auto;">
+        <label>Login (Student ID or MyKad)</label>
+        <div class="row">
+          <input id="loginId" placeholder="Student ID or MyKad" />
+          <button id="btnLogin" class="btn">Login</button>
+        </div>
+        <p class="small">If not registered, use Register page first.</p>
+      </div>`;
+    // bila tekan login → panggil studentLogin()
+    document.getElementById('btnLogin').addEventListener('click', studentLogin);
+  }
+
+  // ======= FUNGSI LOGIN =======
+  function studentLogin(){
+    const id = document.getElementById('loginId').value.trim(); // ambil id
+    const students = JSON.parse(localStorage.getItem('students')||'[]'); // baca semua students
+    const user = students.find(s=>s.studentId===id || s.mykad===id); // check padanan
+    if(!user){ alert('Student not found. Please register.'); return; } // kalau tak jumpa
+    localStorage.setItem('currentStudent', JSON.stringify(user)); // simpan user login
+    renderDashboard(); // terus masuk dashboard
+  }
+
+  // ======= FUNGSI PAPAR DASHBOARD =======
+  function renderDashboard(){
+    const user = JSON.parse(localStorage.getItem('currentStudent')||'null'); // pelajar semasa
+    if(!user){ renderLoginForm(); return; } // kalau tiada pelajar → balik login
+
+    // bina html dashboard
+    const html = `
+      <div style="max-width:800px;margin:0 auto;">
+        <div style="margin-bottom:12px">
+          <strong>Logged in as:</strong> ${user.name} — <span class="small">${user.studentId}</span>
+        </div>
+
+        <!-- Borang submit request -->
+        <div class="glass-card" style="padding:16px;">
+          <h3>Submit Request (Balik Kampung / Night Out)</h3>
+          <form id="reqForm">
+            <label>Destination Address</label>
+            <input id="dest" required />
+            <div class="row">
+              <div class="col">
+                <label>Leaving Date</label>
+                <input id="leave" type="date" required />
+              </div>
+              <div class="col">
+                <label>Returning Date</label>
+                <input id="return" type="date" required />
+              </div>
+            </div>
+
+            <label>Reason</label>
+            <input id="reason" required />
+            <div class="row">
+              <div class="col">
+                <label>Connection</label>
+                <select id="connection" required>
+                  <option value="">-- select --</option>
+                  <option>Mother</option><option>Father</option><option>Guardian</option><option>Friend</option>
+                </select>
+              </div>
+              <div class="col">
+                <label>Emergency Contact Phone</label>
+                <!-- guna phone dari user sebagai placeholder -->
+                <input id="emphone" placeholder="${user.phone||''}" required />
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button class="btn" type="submit">Submit Request</button>
+              <button class="btn ghost" id="btnLogout">Logout</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Jadual requests -->
+        <div class="glass-card" style="padding:12px;">
+          <h3>My Requests</h3>
+          <table id="myRequestsTbl">
+            <thead><tr><th>Destination</th><th>Leaving</th><th>Returning</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    document.getElementById('studentArea').innerHTML = html; // masuk html ke page
+
+    // bila submit request
+    document.getElementById('reqForm').addEventListener('submit', e=>{
+      e.preventDefault(); // elak reload
+      const user = JSON.parse(localStorage.getItem('currentStudent'));
+      const reqs = JSON.parse(localStorage.getItem('requests')||'[]'); // ambil semua request
+      // tambah request baru
+      reqs.push({
+        id: 'REQ' + Date.now(), // id unik
+        studentId: user.studentId,
+        name: user.name,
+        destination: document.getElementById('dest').value.trim(),
+        leave: document.getElementById('leave').value,
+        ret: document.getElementById('return').value,
+        reason: document.getElementById('reason').value.trim(),
+        connection: document.getElementById('connection').value,
+        emphone: document.getElementById('emphone').value.trim(),
+        status: 'Pending' // default status
+      });
+      localStorage.setItem('requests', JSON.stringify(reqs)); // simpan balik
+      document.getElementById('reqForm').reset(); // kosongkan borang
+      renderMyRequests(); // refresh jadual
+      alert('Request submitted (Pending). Warden will review.');
+    });
+
+    // logout button dalam dashboard
+    document.getElementById('btnLogout').addEventListener('click', e=>{
+      e.preventDefault();
+      localStorage.removeItem('currentStudent'); // buang student semasa
+      renderLoginForm(); // balik ke login
+    });
+
+    renderMyRequests(); // papar jadual request
+  }
+
+  // ======= PAPAR REQUEST PELAJAR =======
+  function renderMyRequests(){
+    const user = JSON.parse(localStorage.getItem('currentStudent')||'null');
+    // tapis request ikut studentId pelajar login
+    const reqs = JSON.parse(localStorage.getItem('requests')||'[]').filter(r=>r.studentId===user.studentId);
+    const tbody = document.querySelector('#myRequestsTbl tbody');
+    tbody.innerHTML = ''; // kosongkan jadual lama
+    reqs.forEach(r=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.destination}</td><td>${r.leave}</td><td>${r.ret}</td><td>${r.status}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  // ======= LOGOUT BUTANG ATAS NAVBAR =======
+  document.getElementById('logoutBtn')?.addEventListener('click', ()=>{
+    localStorage.removeItem('currentStudent');
+    renderLoginForm();
+  });
+
+  // ======= INIT BILA PAGE LOAD =======
+  (function init(){
+    const current = localStorage.getItem('currentStudent');
+    if(current) renderDashboard(); // kalau dah login → dashboard
+    else renderLoginForm(); // kalau belum login → login form
+  })();
+  </script>
+</body>
+</html>

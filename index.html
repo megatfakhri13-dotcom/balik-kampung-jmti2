@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>JMTi Balik Kampung — Home</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- === NAVBAR === -->
+  <nav class="glass-navbar">
+    <a href="index.html" class="active">Home</a>
+    <a href="register.html">Register</a>
+    <a href="student.html">Student</a>
+    <a href="warden.html">Warden</a>
+  </nav>
+
+  <!-- === HERO CARD === -->
+  <div class="glass-card center">
+    <h1>🏫 JMTi Balik Kampung</h1>
+    <p>Holiday calendar and KTMB timetable for students.</p>
+  </div>
+
+  <!-- === CONTENT CARD (Holiday & KTMB) === -->
+  <div class="glass-card">
+    <div class="row split">
+      <!-- Holiday Calendar -->
+      <div class="col">
+        <h3>📅 Holiday Calendar</h3>
+        <p>View official holiday dates for planning your balik kampung.</p>
+        <div class="row" style="align-items:center;">
+          <iframe src="holiday.pdf" id="calendarIframe" 
+            style="width:100%; height:320px; border-radius:10px; border:1px solid rgba(255,255,255,0.04)">
+          </iframe>
+        </div>
+        <div style="margin-top:10px;">
+          <a class="open-external" id="openHoliday" href="holiday.pdf" target="_blank">Open Calendar Externally</a>
+        </div>
+      </div>
+
+      <!-- KTMB Timetable -->
+      <div class="col">
+        <h3>🚆 KTMB Timetable</h3>
+        <div style="margin-top:10px;">
+          <a class="open-external" href="https://www.ktmb.com.my/" target="_blank">Open KTMB Official Site</a>
+        </div>
+        <div style="margin-top:16px;">
+          <p style="font-size: 20px;" p class="small">Quick link to popular route timetable (example):</p>
+          <a class="open-external" href="https://www.ktmb.com.my/ETS.html" target="_blank">ETS Timetable</a>
+        </div>
+         <div style="margin-top:16px;">
+          <p style="font-size: 20px;" class="small">Quick link to popular route timetable (example):</p>
+          <a class="open-external" href="https://www.ktmb.com.my/Komuter.html" target="_blank">Komuter Timetable</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === FOOTER BAR === -->
+  <div class="footer-bar">
+        <p p style="font-size: 20px;" strong>Tip:</strong> Students must register before requesting. Use Student ID or MyKad to log in.</p>
+    <a href="register.html" class="btn">Register</a>
+    <a href="student.html" class="btn">Student</a>
+    <a href="warden.html" class="btn">Warden</a>
+  </div>
+
+  <script>
+    // Homepage: hanya link ke page lain.
+    // Kalau holiday.pdf tak ada, browser akan tunjuk error (404) tapi link masih valid.
+  </script>
+</body>
+</html>

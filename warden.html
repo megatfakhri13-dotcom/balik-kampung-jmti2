@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Warden Dashboard — JMTi</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="glass-navbar">
+    <a href="index.html">Home</a>
+    <a href="register.html">Register</a>
+    <a href="student.html">Student</a>
+    <a href="warden.html" class="active">Warden</a>
+  </nav>
+
+  <div class="glass-card">
+    <div class="space-between" style="align-items:center;">
+      <h2>👮 Warden Dashboard</h2>
+      <div>
+        <button id="loginWardenBtn" class="btn">Warden Login</button>
+        <button id="logoutWardenBtn" class="btn ghost" style="display:none">Logout</button>
+      </div>
+    </div>
+
+    <!-- stats -->
+    <div id="wardenArea"></div>
+  </div>
+
+  <script>
+    // simple warden auth (password: warden123)
+    function showWardenLogin(){
+      const pass = prompt('Enter Warden password:');
+      if(pass === 'warden123'){
+        localStorage.setItem('wardenAuth','1');
+        renderWarden();
+        document.getElementById('logoutWardenBtn').style.display='inline-block';
+      } else alert('Wrong password');
+    }
+    function logoutWarden(){
+      localStorage.removeItem('wardenAuth');
+      renderWarden();
+      document.getElementById('logoutWardenBtn').style.display='none';
+    }
+
+    function renderWarden(){
+      const authed = localStorage.getItem('wardenAuth');
+      if(!authed){
+        document.getElementById('wardenArea').innerHTML = `<p class="small">Please login to view requests.</p>`;
+        return;
+      }
+
+      // build UI
+      const reqs = JSON.parse(localStorage.getItem('requests')||'[]');
+      // counts and table
+      let html = `<div style="margin:12px 0;display:flex;gap:18px;justify-content:space-around;">
+        <div><strong>Total Requests</strong><div style="font-size:1.6rem">${reqs.length}</div></div>
+        <div><strong>Pending</strong><div style="font-size:1.6rem">${reqs.filter(r=>r.status==='Pending').length}</div></div>
+        <div><strong>Approved</strong><div style="font-size:1.6rem">${reqs.filter(r=>r.status==='Approved').length}</div></div>
+        <div><strong>Rejected</strong><div style="font-size:1.6rem">${reqs.filter(r=>r.status==='Rejected').length}</div></div>
+      </div>`;
+
+      html += `<div style="margin-top:14px;">
+        <table>
+          <thead><tr><th>Student</th><th>Destination</th><th>Leave</th><th>Return</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>`;
+      reqs.forEach((r, idx)=>{
+        html += `<tr>
+          <td>${r.name} <div class="small">(${r.studentId})</div></td>
+          <td>${r.destination || '-'}</td>
+          <td>${r.leave}</td>
+          <td>${r.ret}</td>
+          <td id="status-${idx}">${r.status}</td>
+          <td>
+            <button class="btn small" onclick="approve(${idx})">Approve</button>
+            <button class="btn small" onclick="reject(${idx})">Reject</button>
+          </td>
+        </tr>`;
+      });
+      html += `</tbody></table></div>`;
+      html += `<div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;">
+        <button class="btn ghost" onclick="clearAll()">Clear All Requests</button>
+      </div>`;
+
+      document.getElementById('wardenArea').innerHTML = html;
+    }
+
+    window.approve = function(i){
+      const reqs = JSON.parse(localStorage.getItem('requests')||'[]');
+      if(!reqs[i]) return;
+      reqs[i].status = 'Approved';
+      localStorage.setItem('requests', JSON.stringify(reqs));
+      renderWarden();
+    };
+    window.reject = function(i){
+      const reqs = JSON.parse(localStorage.getItem('requests')||'[]');
+      if(!reqs[i]) return;
+      reqs[i].status = 'Rejected';
+      localStorage.setItem('requests', JSON.stringify(reqs));
+      renderWarden();
+    };
+    function clearAll(){
+      if(!confirm('Clear all requests? This cannot be undone.')) return;
+      localStorage.removeItem('requests');
+      renderWarden();
+    }
+
+    // events
+    document.getElementById('loginWardenBtn').addEventListener('click', showWardenLogin);
+    document.getElementById('logoutWardenBtn').addEventListener('click', logoutWarden);
+
+    // show initial state
+    renderWarden();
+  </script>
+</body>
+</html>
